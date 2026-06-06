@@ -82,7 +82,12 @@ export function processTurnSettlement(
     });
 
     const newCost = currentMetrics.totalCost + turnCost + (mitigatedImpact.cost || 0);
-    const afterMetrics = calculateMetrics(updatedPens, newCost);
+    const baseMetrics = calculateMetrics(updatedPens, newCost);
+    const eventRiskMod = mitigatedImpact.risk || 0;
+    const afterMetrics = {
+      ...baseMetrics,
+      totalRisk: clamp(baseMetrics.totalRisk + eventRiskMod, 0, 100),
+    };
 
     const settlement: TurnRecord = {
       turn: 0,

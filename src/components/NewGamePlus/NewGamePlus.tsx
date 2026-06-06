@@ -21,6 +21,8 @@ export const NewGamePlus: React.FC = () => {
   const isVictory = currentTurn >= maxTurns && metrics.totalHealth >= 50 && metrics.totalSatisfaction >= 50;
   const isGameOver = metrics.totalHealth <= 10 || metrics.totalRisk >= 90;
 
+  const earnedThisRun = Math.floor(metrics.totalHealth / 10) + Math.floor(metrics.totalSatisfaction / 10) + (currentTurn >= maxTurns ? 5 : 0);
+
   const totalCost = selectedBonuses.reduce((sum, id) => {
     const bonus = BONUSES.find(b => b.id === id);
     return sum + (bonus?.cost || 0);
@@ -117,12 +119,12 @@ export const NewGamePlus: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Star className="text-amber-500 fill-amber-500" size={24} />
                 <span className="text-3xl font-bold text-amber-700 font-display">
-                  +{Math.floor(metrics.totalHealth / 10) + Math.floor(metrics.totalSatisfaction / 10) + (currentTurn >= maxTurns ? 5 : 0)}
+                  +{earnedThisRun}
                 </span>
               </div>
             </div>
             <p className="text-sm text-amber-600 mt-2">
-              可用策略点数：⭐ {strategyPoints + Math.floor(metrics.totalHealth / 10) + Math.floor(metrics.totalSatisfaction / 10) + (currentTurn >= maxTurns ? 5 : 0)}
+              可用策略点数：⭐ {strategyPoints}
             </p>
           </div>
         </motion.div>

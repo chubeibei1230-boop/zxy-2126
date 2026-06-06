@@ -1,14 +1,25 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, RotateCcw, Trophy, Info } from 'lucide-react';
+import { Play, RotateCcw, Trophy, Info, ArrowRight } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 import { MAX_TURNS } from '@/data/initialData';
+import { generateRandomEvent } from '@/utils/gameLogic';
 
 export const MainMenu: React.FC = () => {
-  const { dispatch, playthroughs, strategyPoints, unlockedBonuses } = useGameStore();
+  const { dispatch, playthroughs, strategyPoints, unlockedBonuses, currentTurn, pens, turnHistory } = useGameStore();
+
+  const hasOngoingGame = turnHistory.length > 0 || currentTurn > 1 || pens.some(p => p.allocated.feed > 0 || p.allocated.cleaning > 0);
 
   const handleNewGame = () => {
+    if (hasOngoingGame && !confirm('当前有进行中的游戏，确定要开始新游戏吗？')) {
+      return;
+    }
     dispatch({ type: 'START_NEW_GAME' });
+  };
+
+  const handleContinue = () => {
+    const event = generateRandomEvent();
+    dispatch({ type: 'START_TURN', payload: { event } });
   };
 
   return (
@@ -34,16 +45,32 @@ export const MainMenu: React.FC = () => {
         transition={{ duration: 0.6, delay: 0.2 }}
         className="w-full max-w-md space-y-4"
       >
+        {hasOngoingGame && (
+          <button
+            onClick={handleContinue}
+            className="w-full py-4 px-6 bg-gradient-to-r from-blue-500 to-blue-600 
+                       text-white text-xl font-bold rounded-xl shadow-lg
+                       hover:from-blue-400 hover:to-blue-500 
+                       transform hover:scale-105 active:scale-95
+                       transition-all duration-200 flex items-center justify-center gap-3"
+          >
+            <ArrowRight size={24} />
+            继续游戏（第 {currentTurn} 回合）
+          </button>
+        )}
+
         <button
           onClick={handleNewGame}
-          className="w-full py-4 px-6 bg-gradient-to-r from-ranch-600 to-ranch-700 
-                     text-white text-xl font-bold rounded-xl shadow-lg
-                     hover:from-ranch-500 hover:to-ranch-600 
+          className={`w-full py-4 px-6 text-white text-xl font-bold rounded-xl shadow-lg
                      transform hover:scale-105 active:scale-95
-                     transition-all duration-200 flex items-center justify-center gap-3"
+                     transition-all duration-200 flex items-center justify-center gap-3 ${
+                       hasOngoingGame 
+                         ? 'bg-gradient-to-r from-wood-500 to-wood-600 hover:from-wood-400 hover:to-wood-500' 
+                         : 'bg-gradient-to-r from-ranch-600 to-ranch-700 hover:from-ranch-500 hover:to-ranch-600'
+                     }`}
         >
           <Play size={24} />
-          开始新游戏
+          {hasOngoingGame ? '重新开始' : '开始新游戏'}
         </button>
 
         {playthroughs.length > 0 && (

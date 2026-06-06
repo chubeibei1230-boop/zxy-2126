@@ -146,7 +146,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const isVictory = checkVictory(state.currentTurn, state.maxTurns, settlement.afterMetrics);
       
       let newPhase: GameState['phase'] = 'settlement';
+      let newPlaythroughs = state.playthroughs;
+      let newStrategyPoints = state.strategyPoints;
+
       if (isGameOver || isVictory) {
+        const earnedPoints = calculateStrategyPoints(settlement.afterMetrics, state.currentTurn, state.maxTurns);
+        const newPlaythrough = {
+          id: state.currentPlaythrough,
+          completedTurns: state.currentTurn,
+          finalMetrics: settlement.afterMetrics,
+          earnedPoints,
+        };
+        newPlaythroughs = [...state.playthroughs, newPlaythrough];
+        newStrategyPoints = state.strategyPoints + earnedPoints;
         newPhase = 'newgameplus';
       }
 
@@ -156,6 +168,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         metrics: settlement.afterMetrics,
         turnHistory: newHistory,
         lastSettlement: settlement,
+        playthroughs: newPlaythroughs,
+        strategyPoints: newStrategyPoints,
         phase: newPhase,
       };
     }
@@ -249,6 +263,17 @@ export const useGameStore = create<GameStore>()(
         unlockedBonuses: state.unlockedBonuses,
         playthroughs: state.playthroughs,
         strategyPoints: state.strategyPoints,
+        currentTurn: state.currentTurn,
+        maxTurns: state.maxTurns,
+        pens: state.pens,
+        availableResources: state.availableResources,
+        tempAllocations: state.tempAllocations,
+        metrics: state.metrics,
+        currentEvent: state.currentEvent,
+        turnHistory: state.turnHistory,
+        currentPlaythrough: state.currentPlaythrough,
+        lastSettlement: state.lastSettlement,
+        phase: state.phase,
       }),
     }
   )
